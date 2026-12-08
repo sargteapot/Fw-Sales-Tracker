@@ -1,6 +1,6 @@
 # FW Sales Tracker — Falcon Blue business edition
 
-Offline Android sales and inventory app for any product or service. Version 0.5.0 (first permanent signed release; device QA pending). No real records or catalogue items are seeded. Clean start, with optional publishing royalties. Application ID nz.co.fordwalls.salestracker.
+Offline Android sales and inventory app for any product or service. Version 0.5.1 (branding-only update; signed publication and device update test pending). No real records or catalogue items are seeded. Clean start, with optional publishing royalties. Application ID nz.co.fordwalls.salestracker.
 
 ## Features
 - Catalogue: product/service name, category, SKU, default price, optional stock tracking.
@@ -39,3 +39,6 @@ Manual publish workflow .github/workflows/release.yml verifies a signed release 
 
 ## Current signing checkpoint and FW-wide standard
 Owner completed all four encrypted Actions secrets in Termux on 9 December 2026. [Signed build and publication passed](https://github.com/sargteapot/Fw-Sales-Tracker/actions/runs/48134758190). [Install the signed release](https://github.com/sargteapot/Fw-Sales-Tracker/releases/latest); end-to-end phone upgrade and restore remain unverified. **Do not rerun signing setup, rotate the key or overwrite the existing secrets.** Future releases use the same key and application ID, increasing version code each time. For new FW apps, use a simple self-contained Termux setup with a securely generated random password, verified off-device key backup, encrypted CLI secret upload, and no repository cloning or Git install unless needed for other work. The existing interactive script is a fallback, not the preferred new-project procedure. Read the overarching FW Development Master Handover in the owner's private Drive FW projects folder before new development. Never expose keys or private data.
+
+## v0.5.1 — first signed upgrade test
+Public masthead and About now say Ford Walls · Business Tools. Falcon Blue remains an internal design token name. No ledger, tax, storage, signing identity or updater changes. Version code 6. To publish an explicitly approved release without requiring Termux, change `.github/release-request.txt` to `v<versionName>:<versionCode>` in the same main-branch commit; release workflow validates it against Gradle and performs tests and signed publication. Ordinary commits do not publish. Manual dispatch remains available. Never reuse a version or rotate the signing key. Existing signed v0.5.0 users should export a backup, check for updates, approve installation and confirm their records and new masthead survive.
