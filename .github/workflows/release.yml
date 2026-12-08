@@ -1,6 +1,9 @@
 name: Publish signed FW Sales Tracker
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/release-request.txt']
 permissions:
   contents: write
 concurrency:
@@ -34,6 +37,7 @@ jobs:
           code=$(sed -n 's/^[[:space:]]*versionCode \([0-9]*\)$/\1/p' app/build.gradle)
           version=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'$/\1/p" app/build.gradle)
           test -n "$code" && test -n "$version"
+          if [ "$GITHUB_EVENT_NAME" = push ]; then test "$(cat .github/release-request.txt)" = "v$version:$code"; fi
           echo "CODE=$code" >> "$GITHUB_ENV"
           echo "TAG=v$version" >> "$GITHUB_ENV"
       - run: node --check app/src/main/assets/app.js && node tests/ledger.test.cjs
@@ -57,4 +61,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "::error::Release already exists; use a new version"; exit 1; fi
           gh release create "$TAG" "$RUNNER_TEMP/FW-Sales-Tracker-$CODE.apk" --target "$GITHUB_SHA" --title "FW Sales Tracker $TAG" --generate-notes
