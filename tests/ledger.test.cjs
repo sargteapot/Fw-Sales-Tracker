@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const L=require('../app/src/main/assets/model.js');
+const s=L.seed(),b=s.books[0].id;
+s.movements.push({id:'m',date:'2026-12-09',book:b,kind:'Received',qty:10,cost:10000,notes:''});
+s.movements.push({id:'m2',date:'2026-12-09',book:b,kind:'Restock ordered',qty:5,cost:5000,notes:''});
+const o={id:'o',date:'2026-12-09',customer:'Test',source:'Direct',physical:true,status:'Reserved',shipping:850,postage:800,paid:2000,notes:'',lines:[{book:b,qty:2,price:2500}]};
+s.orders.push(o);
+assert.deepEqual(L.stock(s,b),{onHand:10,incoming:5,reserved:2,available:8});
+assert.equal(L.total(o),5850);assert.equal(L.balance(o),3850);assert.equal(L.net(o),1200);
+o.status='Posted';assert.deepEqual(L.stock(s,b),{onHand:8,incoming:5,reserved:0,available:8});
+o.physical=false;assert.equal(L.stock(s,b).available,10);
+s.royalties.push({id:'r',date:'2026-12-09',platform:'KDP',currency:'AUD',amount:1234,notes:''});
+assert.deepEqual(L.metrics(s).royalties,{AUD:1234});
+assert.equal(L.cents('8.50'),850);assert.throws(()=>L.cents('8.501'));
+assert.equal(L.validate(s),s);assert.throws(()=>L.validate({...s,schema:2}));
+assert.throws(()=>L.validate({...s,orders:[o,o]}));
+assert.throws(()=>L.validate({...s,orders:[{...o,lines:[{book:'missing',qty:1,price:2500}]}]}));
+console.log('Ledger invariants passed');

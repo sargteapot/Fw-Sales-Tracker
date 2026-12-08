@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'nz.co.fordwalls.salestracker'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'nz.co.fordwalls.salestracker'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('FW_KEYSTORE')) {
+                storeFile file(System.getenv('FW_KEYSTORE'))
+                storePassword System.getenv('FW_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('FW_KEY_ALIAS')
+                keyPassword System.getenv('FW_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (System.getenv('FW_KEYSTORE')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

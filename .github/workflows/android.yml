@@ -1,0 +1,47 @@
+name: Android build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check app/src/main/assets/app.js && node tests/ledger.test.cjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fw-sales-tracker-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Build stable signed APK if configured
+        if: ${{ env.HAS_KEY == 'true' }}
+        env:
+          HAS_KEY: ${{ secrets.FW_KEYSTORE_BASE64 != '' }}
+          KEYSTORE_B64: ${{ secrets.FW_KEYSTORE_BASE64 }}
+          FW_KEYSTORE_PASSWORD: ${{ secrets.FW_KEYSTORE_PASSWORD }}
+          FW_KEY_ALIAS: ${{ secrets.FW_KEY_ALIAS }}
+          FW_KEY_PASSWORD: ${{ secrets.FW_KEY_PASSWORD }}
+        run: |
+          export FW_KEYSTORE="$RUNNER_TEMP/fw-sales.jks"
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$FW_KEYSTORE"
+          gradle --no-daemon :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.HAS_KEY == 'true' }}
+        env:
+          HAS_KEY: ${{ secrets.FW_KEYSTORE_BASE64 != '' }}
+        with:
+          name: fw-sales-tracker-release
+          path: app/build/outputs/apk/release/*.apk
