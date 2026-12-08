@@ -121,7 +121,9 @@ public class MainActivity extends Activity {
         if(pendingReceipt!=null&&pendingReceipt.length()<50000)state.putString("pendingReceipt",pendingReceipt);
     }
     private void receiptPdf(OutputStream out,String raw) throws Exception{
-        JSONArray lines=new JSONObject(raw).getJSONArray("lines");
+        JSONObject document=new JSONObject(raw);
+        JSONArray lines=document.getJSONArray("lines");
+        String heading=document.optString("heading","Payment acknowledgement");
         PdfDocument pdf=new PdfDocument();
         try{
             Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -137,7 +139,8 @@ public class MainActivity extends Activity {
                             canvas=page.getCanvas();
                             p.setColor(Color.rgb(16,25,35));canvas.drawRect(0,0,595,66,p);
                             p.setColor(Color.rgb(243,245,248));p.setTypeface(Typeface.create("serif",Typeface.BOLD));p.setTextSize(22);
-                            canvas.drawText("FW  |  Payment receipt",36,42,p);
+                            p.setTextSize(heading.length()>25?15:21);
+                            canvas.drawText("FW  |  "+heading,36,42,p);
                             p.setColor(Color.rgb(21,87,166));canvas.drawRect(36,78,559,80,p);
                             p.setColor(Color.DKGRAY);p.setTypeface(Typeface.DEFAULT);p.setTextSize(10);canvas.drawText("Page "+pageNo,505,815,p);
                             y=106;
