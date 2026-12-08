@@ -11,15 +11,22 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import org.json.JSONObject;
+import org.json.JSONArray;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.pdf.PdfDocument;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView web;
     private AtomicFile data, previous;
-    private static final int EXPORT=41, IMPORT=42, LIMIT=10*1024*1024;
+    private static final int EXPORT=41, IMPORT=42, LIMIT=10*1024*1024, RECEIPT=43;
+    private String pendingReceipt;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if(state!=null)pendingReceipt=state.getString("pendingReceipt");
         data = new AtomicFile(new File(getFilesDir(), "ledger.json"));
         previous = new AtomicFile(new File(getFilesDir(), "previous.json"));
         web = new WebView(this);
@@ -88,17 +95,79 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void importBackup(){
             runOnUiThread(()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),IMPORT));
         }
+        @JavascriptInterface public void shareReceipt(String text){
+            runOnUiThread(()->startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"Share receipt")));
+        }
+        @JavascriptInterface public void exportReceipt(String json){
+            runOnUiThread(()->{
+                try{
+                    JSONObject r=new JSONObject(json);
+                    if(json.length()>200000)throw new IOException("Receipt too large");
+                    pendingReceipt=json;
+                    Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/pdf").addCategory(Intent.CATEGORY_OPENABLE);
+                    i.putExtra(Intent.EXTRA_TITLE,r.getString("reference").replaceAll("[^A-Za-z0-9_-]","_")+".pdf");
+                    startActivityForResult(i,RECEIPT);
+                }catch(Exception e){notifyUser(e.getMessage());}
+            });
+        }
         @JavascriptInterface public void previousBackup(){
             try{String value=MainActivity.this.load(previous);if(value.isEmpty()){notifyUser("No previous recovery copy");return;}deliver(value);}
             catch(Exception e){notifyUser(e.getMessage());}
         }
     }
     private void deliver(String value){runOnUiThread(()->web.evaluateJavascript("window.receiveBackup("+JSONObject.quote(value)+")",null));}
+    @Override protected void onSaveInstanceState(Bundle state){
+        super.onSaveInstanceState(state);
+        if(pendingReceipt!=null&&pendingReceipt.length()<50000)state.putString("pendingReceipt",pendingReceipt);
+    }
+    private void receiptPdf(OutputStream out,String raw) throws Exception{
+        JSONArray lines=new JSONObject(raw).getJSONArray("lines");
+        try(PdfDocument pdf=new PdfDocument()){
+            Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
+            int pageNo=0,y=800; PdfDocument.Page page=null; Canvas canvas=null;
+            for(int i=0;i<lines.length();i++){
+                String text=lines.getString(i).replace("\r"," ");
+                for(String paragraph:text.split("\\n",-1)){
+                    String remaining=paragraph;
+                    do{
+                        if(y>774){
+                            if(page!=null)pdf.finishPage(page);
+                            page=pdf.startPage(new PdfDocument.PageInfo.Builder(595,842,++pageNo).create());
+                            canvas=page.getCanvas();
+                            p.setColor(Color.rgb(16,25,35));canvas.drawRect(0,0,595,66,p);
+                            p.setColor(Color.rgb(243,245,248));p.setTypeface(Typeface.create("serif",Typeface.BOLD));p.setTextSize(22);
+                            canvas.drawText("FW  |  Payment receipt",36,42,p);
+                            p.setColor(Color.rgb(21,87,166));canvas.drawRect(36,78,559,80,p);
+                            p.setColor(Color.DKGRAY);p.setTypeface(Typeface.DEFAULT);p.setTextSize(10);canvas.drawText("Page "+pageNo,505,815,p);
+                            y=106;
+                        }
+                        p.setTypeface(Typeface.create(i==0?"serif":"sans-serif",i==0?Typeface.BOLD:Typeface.NORMAL));
+                        p.setTextSize(i==0?17:11);p.setColor(Color.rgb(16,25,35));
+                        int n=p.breakText(remaining,true,523,null);
+                        if(remaining.length()>0&&n==0)n=1;
+                        if(n<remaining.length()&&n>0&&Character.isHighSurrogate(remaining.charAt(n-1))&&n>1)n--;
+                        int space=remaining.lastIndexOf(' ',Math.max(0,n-1));
+                        if(n<remaining.length()&&space>0&&space>n/2)n=space;
+                        canvas.drawText(remaining.substring(0,n),36,y,p); y+=i==0?25:17;
+                        remaining=remaining.substring(n).replaceFirst("^\\\\s+", "");
+                    }while(!remaining.isEmpty());
+                }
+            }
+            if(page!=null)pdf.finishPage(page);
+            pdf.writeTo(out);
+        }
+    }
     @Override protected void onActivityResult(int request,int result,Intent intent){
         super.onActivityResult(request,result,intent);
         if(result!=RESULT_OK||intent==null||intent.getData()==null)return;
         try{
-            if(request==EXPORT){
+            if(request==RECEIPT){
+                if(pendingReceipt==null)throw new IOException("Receipt unavailable; generate it again");
+                try(OutputStream out=getContentResolver().openOutputStream(intent.getData(),"wt")){
+                    if(out==null)throw new IOException("Cannot open destination");receiptPdf(out,pendingReceipt);
+                }
+                pendingReceipt=null;notifyUser("Receipt PDF saved");
+            }else if(request==EXPORT){
                 String value=load(data);
                 if(value.isEmpty())throw new IOException("No saved ledger yet");
                 try(OutputStream out=getContentResolver().openOutputStream(intent.getData(),"wt")){

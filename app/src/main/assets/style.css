@@ -17,7 +17,7 @@ main{max-width:750px;margin:auto;padding:21px 15px 105px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:7px 5px 9px;gap:3px;z-index:3}
 nav button{flex:1;max-width:135px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;color:var(--muted);font-size:11px;line-height:1.25;padding:8px 3px;border:1px solid transparent;border-radius:9px;min-height:54px}
 nav button::before{font-size:18px;line-height:1;color:var(--muted)}
-#nav-Home::before{content:"▦"}#nav-Orders::before{content:"≡"}#nav-Stock::before{content:"▤"}#nav-Royalties::before{content:"◇"}#nav-More::before{content:"•••"}
+#nav-Home::before{content:"▦"}#nav-Orders::before{content:"≡"}#nav-Products::before{content:"▤"}#nav-Royalties::before{content:"◇"}#nav-More::before{content:"•••"}
 nav button.active{background:#1557a62b;border-color:#1557a680;color:var(--ice)}
 nav button.active::before{color:var(--gold)}
 h1,h2,h3{font-family:var(--serif);color:var(--text);font-weight:700}
@@ -55,3 +55,5 @@ textarea{min-height:82px;resize:vertical}
 .note{white-space:pre-wrap}.search{margin-bottom:13px}
 @media(max-width:350px){main{padding-inline:10px}.panel,.metric{padding:12px}.brand{font-size:21px}nav button{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.receipt-paper{background:#fff;color:#101923;padding:20px;border-radius:8px;border-top:5px solid #1557a6}.receipt-paper pre{font:14px/1.6 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}@media print{header,nav,main>.actions,main>h1{display:none}body,main{background:white;color:#101923;padding:0}.receipt-paper{border:0}}
