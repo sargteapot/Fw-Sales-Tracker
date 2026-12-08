@@ -6,8 +6,8 @@ android {
         applicationId 'nz.co.fordwalls.salestracker'
         minSdk 26
         targetSdk 35
-        versionCode 6
-        versionName '0.5.1'
+        versionCode 7
+        versionName '0.5.2'
     }
     signingConfigs {
         release {
@@ -31,3 +31,34 @@ android {
 }
 
 dependencies { implementation 'androidx.core:core:1.13.1' }
+
+
+// Generate square and adaptive launcher assets from the approved master PNG.
+def brandSource = file('src/main/assets/fw-sales-tracker.png')
+def brandRes = layout.buildDirectory.dir('generated/fwBrand/res')
+android.sourceSets.main.res.srcDir(brandRes)
+tasks.register('generateFwBrandIcons') {
+    inputs.file(brandSource)
+    outputs.dir(brandRes)
+    doLast {
+        def source = javax.imageio.ImageIO.read(brandSource)
+        if (source == null) throw new GradleException('Invalid approved brand PNG')
+        int side = Math.min(source.width, source.height)
+        def square = source.getSubimage((int)((source.width-side)/2), (int)((source.height-side)/2), side, side)
+        def directory = new File(brandRes.get().asFile, 'drawable-nodpi')
+        directory.mkdirs()
+        def render = { String name, int canvas, int art ->
+            def image = new java.awt.image.BufferedImage(canvas,canvas,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def g = image.createGraphics()
+            try {
+                g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+                int offset = (int)((canvas-art)/2)
+                g.drawImage(square,offset,offset,art,art,null)
+            } finally { g.dispose() }
+            javax.imageio.ImageIO.write(image,'png',new File(directory,name+'.png'))
+        }
+        render('fw_sales_legacy',512,512)
+        render('fw_sales_foreground',432,264)
+    }
+}
+tasks.named('preBuild').configure { dependsOn(tasks.named('generateFwBrandIcons')) }
