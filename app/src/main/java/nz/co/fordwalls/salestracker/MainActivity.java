@@ -23,8 +23,9 @@ public class MainActivity extends Activity {
         data = new AtomicFile(new File(getFilesDir(), "ledger.json"));
         previous = new AtomicFile(new File(getFilesDir(), "previous.json"));
         web = new WebView(this);
+        web.setBackgroundColor(Color.rgb(16,25,35));
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(16,42,67));
+        root.setBackgroundColor(Color.rgb(16,25,35));
         root.addView(web, new FrameLayout.LayoutParams(-1,-1));
         root.setOnApplyWindowInsetsListener((v,insets)->{
             if(android.os.Build.VERSION.SDK_INT>=30){
@@ -33,8 +34,9 @@ public class MainActivity extends Activity {
             } else { v.setPadding(insets.getSystemWindowInsetLeft(),insets.getSystemWindowInsetTop(),insets.getSystemWindowInsetRight(),insets.getSystemWindowInsetBottom()); }
             return insets;
         });
-        getWindow().setStatusBarColor(Color.rgb(16,42,67));
-        getWindow().setNavigationBarColor(Color.rgb(16,42,67));
+        getWindow().setStatusBarColor(Color.rgb(16,25,35));
+        getWindow().setNavigationBarColor(Color.rgb(16,25,35));
+        getWindow().getDecorView().setSystemUiVisibility(0);
         setContentView(root);
         WebSettings s=web.getSettings();
         s.setJavaScriptEnabled(true);

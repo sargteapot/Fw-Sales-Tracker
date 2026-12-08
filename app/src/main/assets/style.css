@@ -1,1 +1,57 @@
-*{box-sizing:border-box} :root{font-family:system-ui,sans-serif;color:#172b3d;background:#f1f4f7;font-size:16px}body{margin:0}header{background:#102a43;color:white;padding:18px 20px;position:sticky;top:0;z-index:2}.brand{font-weight:900;font-size:23px;letter-spacing:.5px}.brand span{font-size:18px;font-weight:650}header small{color:#c4d4e4;letter-spacing:1.2px;font-size:10px}main{max-width:750px;margin:auto;padding:16px 14px 95px}nav{position:fixed;bottom:0;left:0;right:0;background:#102a43;display:flex;justify-content:space-around;padding:8px 3px;z-index:3}nav button{background:transparent;color:#ccd7e3;font-size:11px;padding:10px 5px;border:0;border-radius:8px}nav button.active{background:#264866;color:#fff}h1{font-size:25px;margin:5px 0 14px}h2{font-size:18px;margin:20px 0 8px}h3{font-size:16px;margin:0 0 6px}p{line-height:1.5}small,.muted{color:#61758a;font-size:13px}.panel,.metric{background:white;border:1px solid #dde5ed;border-radius:13px;padding:15px;margin:9px 0;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{margin:0}.metric strong{display:block;font-size:23px;margin-top:8px;color:#102a43}.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;gap:8px;align-items:center}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{font:inherit;font-size:14px;font-weight:650;min-height:42px;padding:10px 13px;border:0;border-radius:9px;background:#164d75;color:white;cursor:pointer}button.secondary{background:#e7eef4;color:#16405e}button.danger{background:#f9e8e7;color:#a52a25}label{display:block;font-size:13px;font-weight:650;margin-top:12px}input,select,textarea{font:inherit;width:100%;padding:11px 9px;margin-top:5px;border:1px solid #bdcbd9;border-radius:8px;background:#fff;color:#102a43;min-height:44px}textarea{min-height:75px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tag{display:inline-block;background:#e9eff5;color:#234866;border-radius:7px;padding:4px 7px;font-size:12px}.warn{background:#fff3d8;color:#6b4800}.error{border:1px solid #b83b30;background:#fce8e6;color:#8d231d;padding:12px;border-radius:9px}.line{border-top:1px solid #dde5ed;margin-top:12px;padding-top:8px}.money{font-weight:750;white-space:nowrap}.empty{padding:18px;text-align:center;color:#61758a}.note{white-space:pre-wrap}.search{margin-bottom:12px}button:disabled{opacity:.5} 
+/* Falcon Blue — Literary Edition. Shared FW Author design tokens. */
+:root {
+  color-scheme: dark;
+  --bg:#101923; --panel:#172431; --line:#324253; --text:#f3f5f8;
+  --muted:#a9b8c9; --blue:#1557a6; --ice:#80baff; --gold:#d3b67d;
+  --book:#ede5d4; --serif:Georgia,"Times New Roman",serif;
+  --radius:14px;
+  font:16px system-ui,sans-serif; color:var(--text); background:var(--bg);
+}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 100% 0%,#1557a62c,transparent 42%),var(--bg)}
+header{background:#101923f5;border-bottom:1px solid var(--line);padding:17px 20px 15px;position:sticky;top:0;z-index:2}
+.masthead{display:flex;align-items:center;gap:12px;max-width:750px;margin:auto}
+.mark{display:grid;place-items:center;width:43px;height:43px;border:1px solid var(--gold);border-radius:9px;font:700 19px var(--serif);letter-spacing:-1px;color:var(--gold);flex-shrink:0}
+.brand{font:700 24px/1.05 var(--serif);letter-spacing:-.4px;color:var(--text)}
+header small{display:block;margin-top:6px;color:var(--gold);letter-spacing:1.6px;font-size:10px;font-weight:600}
+main{max-width:750px;margin:auto;padding:21px 15px 105px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:7px 5px 9px;gap:3px;z-index:3}
+nav button{flex:1;max-width:135px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:transparent;color:var(--muted);font-size:11px;line-height:1.25;padding:8px 3px;border:1px solid transparent;border-radius:9px;min-height:54px}
+nav button::before{font-size:18px;line-height:1;color:var(--muted)}
+#nav-Home::before{content:"▦"}#nav-Orders::before{content:"≡"}#nav-Stock::before{content:"▤"}#nav-Royalties::before{content:"◇"}#nav-More::before{content:"•••"}
+nav button.active{background:#1557a62b;border-color:#1557a680;color:var(--ice)}
+nav button.active::before{color:var(--gold)}
+h1,h2,h3{font-family:var(--serif);color:var(--text);font-weight:700}
+h1{font-size:30px;line-height:1.12;margin:5px 0 17px;letter-spacing:-.65px}
+h2{font-size:22px;margin:25px 0 11px;letter-spacing:-.3px}
+h3{font-size:19px;margin:0 0 6px;line-height:1.3}
+p{line-height:1.55;margin:9px 0}
+small,.muted{color:var(--muted);font-size:13px}
+.panel,.metric{background:linear-gradient(145deg,#1b2b3b,var(--panel) 75%);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:10px 0;overflow-wrap:anywhere;box-shadow:0 5px 15px #00000012}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{margin:0;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.metric small{font-size:12px;line-height:1.35}
+.metric strong{display:block;font-size:clamp(20px,5.5vw,26px);font-weight:650;font-variant-numeric:tabular-nums;margin-top:10px;color:var(--text);letter-spacing:-.7px}
+.metric:first-child strong{color:var(--gold)}
+.flex{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+button{font:650 14px/1.25 system-ui,sans-serif;min-height:44px;padding:11px 15px;border:1px solid #347cc9;border-radius:9px;background:var(--blue);color:var(--text);cursor:pointer;touch-action:manipulation}
+button.secondary{background:#1e3348;color:var(--ice);border-color:var(--line)}
+button.danger{background:#40262c;color:#ffb9ba;border-color:#75414a}
+button:active{filter:brightness(1.2)}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+label{display:block;font-size:13px;font-weight:650;margin-top:15px;color:var(--muted)}
+input,select,textarea{font:inherit;width:100%;padding:11px 10px;margin-top:6px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);min-height:46px;accent-color:var(--blue)}
+input::placeholder{color:var(--muted)}
+textarea{min-height:82px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tag{display:inline-block;background:#23364b;color:var(--ice);border:1px solid #32495e;border-radius:6px;padding:5px 8px;font-size:12px;font-variant-numeric:tabular-nums}
+.warn{background:#3b3324;color:#f0d293;border-color:#665335}
+.error{border:1px solid #ac5c60;background:#3c2529;color:#ffd0ce;padding:13px;border-radius:9px}
+.line{border-top:1px solid var(--line);margin-top:15px;padding-top:10px}
+.money{font-weight:750;white-space:nowrap;color:var(--gold);font-variant-numeric:tabular-nums}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.note{white-space:pre-wrap}.search{margin-bottom:13px}
+@media(max-width:350px){main{padding-inline:10px}.panel,.metric{padding:12px}.brand{font-size:21px}nav button{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
