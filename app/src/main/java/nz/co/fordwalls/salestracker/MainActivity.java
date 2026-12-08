@@ -122,7 +122,8 @@ public class MainActivity extends Activity {
     }
     private void receiptPdf(OutputStream out,String raw) throws Exception{
         JSONArray lines=new JSONObject(raw).getJSONArray("lines");
-        try(PdfDocument pdf=new PdfDocument()){
+        PdfDocument pdf=new PdfDocument();
+        try{
             Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
             int pageNo=0,y=800; PdfDocument.Page page=null; Canvas canvas=null;
             for(int i=0;i<lines.length();i++){
@@ -149,13 +150,13 @@ public class MainActivity extends Activity {
                         int space=remaining.lastIndexOf(' ',Math.max(0,n-1));
                         if(n<remaining.length()&&space>0&&space>n/2)n=space;
                         canvas.drawText(remaining.substring(0,n),36,y,p); y+=i==0?25:17;
-                        remaining=remaining.substring(n).replaceFirst("^\\\\s+", "");
+                        remaining=remaining.substring(n).replaceFirst("^\\s+", "");
                     }while(!remaining.isEmpty());
                 }
             }
             if(page!=null)pdf.finishPage(page);
             pdf.writeTo(out);
-        }
+        }finally{pdf.close();}
     }
     @Override protected void onActivityResult(int request,int result,Intent intent){
         super.onActivityResult(request,result,intent);
