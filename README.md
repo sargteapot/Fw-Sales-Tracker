@@ -1,6 +1,6 @@
 # FW Sales Tracker — Falcon Blue business edition
 
-Offline Android sales and inventory app for any product or service. Version 0.5.1 (branding-only update; signed publication and device update test pending). No real records or catalogue items are seeded. Clean start, with optional publishing royalties. Application ID nz.co.fordwalls.salestracker.
+Offline Android sales and inventory app for any product or service. Version 0.5.1 (signed release published; device update test pending). No real records or catalogue items are seeded. Clean start, with optional publishing royalties. Application ID nz.co.fordwalls.salestracker.
 
 ## Features
 - Catalogue: product/service name, category, SKU, default price, optional stock tracking.
@@ -42,3 +42,6 @@ Owner completed all four encrypted Actions secrets in Termux on 9 December 2026.
 
 ## v0.5.1 — first signed upgrade test
 Public masthead and About now say Ford Walls · Business Tools. Falcon Blue remains an internal design token name. No ledger, tax, storage, signing identity or updater changes. Version code 6. To publish an explicitly approved release without requiring Termux, change `.github/release-request.txt` to `v<versionName>:<versionCode>` in the same main-branch commit; release workflow validates it against Gradle and performs tests and signed publication. Ordinary commits do not publish. Manual dispatch remains available. Never reuse a version or rotate the signing key. Existing signed v0.5.0 users should export a backup, check for updates, approve installation and confirm their records and new masthead survive.
+
+### Verified release checkpoint — 9 December 2026
+Signed v0.5.1 publication succeeded: [run 48141801700](https://github.com/sargteapot/Fw-Sales-Tracker/actions/runs/48141801700), request commit `86b8536f70006e08856ddfc692fdc7c6468c67fe`. Existing permanent signing identity is retained; owner confirmed the previous app installation. Next: export a current ledger backup and test in-app update, branding and data retention on the phone. The owner has privately backed up signing recovery material; no credential values or private backup links belong in this public repository. Refer to the current private FW project handovers for operational recovery notes. Do not repeat signing setup.
