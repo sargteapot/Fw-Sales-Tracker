@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private AppUpdater updater;
     private AtomicFile data, previous;
     private static final int EXPORT=41, IMPORT=42, LIMIT=10*1024*1024, RECEIPT=43;
     private String pendingReceipt;
@@ -56,6 +57,10 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(),"Native");
         web.loadUrl("file:///android_asset/index.html");
+        updater=new AppUpdater(this,()->{
+            try{String raw=load(data);if(raw.isEmpty())throw new IOException("Ledger not saved yet");new JSONObject(raw);write(new AtomicFile(new File(getFilesDir(),"pre-update.json")),raw);}catch(Exception e){throw new IllegalStateException("Recovery copy failed: "+e.getMessage(),e);}
+        });
+        web.postDelayed(()->{if(!isFinishing()&&!isDestroyed())updater.startup();},1800);
     }
     private String read(InputStream in) throws IOException {
         try(InputStream stream=in; ByteArrayOutputStream out=new ByteArrayOutputStream()){
@@ -94,6 +99,11 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void importBackup(){
             runOnUiThread(()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),IMPORT));
+        }
+        @JavascriptInterface public void updateSettings(){runOnUiThread(()->{if(updater!=null)updater.settings();});}
+        @JavascriptInterface public void preUpdateBackup(){
+            try{String value=MainActivity.this.load(new AtomicFile(new File(getFilesDir(),"pre-update.json")));if(value.isEmpty()){notifyUser("No pre-update recovery copy");return;}deliver(value);}
+            catch(Exception e){notifyUser(e.getMessage());}
         }
         @JavascriptInterface public void shareReceipt(String text){
             runOnUiThread(()->startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"Share receipt")));
@@ -163,6 +173,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent intent){
         super.onActivityResult(request,result,intent);
+        if(request==51){if(updater!=null)updater.onPermissionResult();return;}
         if(result!=RESULT_OK||intent==null||intent.getData()==null)return;
         try{
             if(request==RECEIPT){

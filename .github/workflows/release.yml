@@ -1,0 +1,60 @@
+name: Publish signed FW Sales Tracker
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fw-sales-publish
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify branch, signing and version
+        env:
+          KEYSTORE_B64: ${{ secrets.FW_KEYSTORE_BASE64 }}
+          FW_KEYSTORE_PASSWORD: ${{ secrets.FW_KEYSTORE_PASSWORD }}
+          FW_KEY_ALIAS: ${{ secrets.FW_KEY_ALIAS }}
+          FW_KEY_PASSWORD: ${{ secrets.FW_KEY_PASSWORD }}
+        run: |
+          test "$GITHUB_REF" = refs/heads/main
+          test -n "$KEYSTORE_B64" && test -n "$FW_KEYSTORE_PASSWORD" && test -n "$FW_KEY_ALIAS" && test -n "$FW_KEY_PASSWORD" || { echo "::error::Permanent signing secrets must be configured first"; exit 1; }
+          code=$(sed -n 's/^[[:space:]]*versionCode \([0-9]*\)$/\1/p' app/build.gradle)
+          version=$(sed -n "s/^[[:space:]]*versionName '\([^']*\)'$/\1/p" app/build.gradle)
+          test -n "$code" && test -n "$version"
+          echo "CODE=$code" >> "$GITHUB_ENV"
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+      - run: node --check app/src/main/assets/app.js && node tests/ledger.test.cjs
+      - name: Build signed release
+        env:
+          KEYSTORE_B64: ${{ secrets.FW_KEYSTORE_BASE64 }}
+          FW_KEYSTORE_PASSWORD: ${{ secrets.FW_KEYSTORE_PASSWORD }}
+          FW_KEY_ALIAS: ${{ secrets.FW_KEY_ALIAS }}
+          FW_KEY_PASSWORD: ${{ secrets.FW_KEY_PASSWORD }}
+        run: |
+          umask 077
+          export FW_KEYSTORE="$RUNNER_TEMP/fw-sales.jks"
+          trap 'rm -f "$FW_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$FW_KEYSTORE"
+          gradle --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/FW-Sales-Tracker-$CODE.apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          test -n "$tools"
+          "$tools" verify --verbose --print-certs "$RUNNER_TEMP/FW-Sales-Tracker-$CODE.apk"
+      - name: Publish signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "$RUNNER_TEMP/FW-Sales-Tracker-$CODE.apk" --target "$GITHUB_SHA" --title "FW Sales Tracker $TAG" --generate-notes
